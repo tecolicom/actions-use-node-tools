@@ -1,0 +1,45 @@
+name: install-and-cache node tools
+description: 'GitHub Action to install and cache Node.js global tools'
+author: 'Office TECOLI, LLC'
+branding:
+  color: orange
+  icon: type
+
+inputs:
+  tools:   { required: true,  type: string }
+  cache:   { required: false, type: string, default: yes }
+  key:     { required: false, type: string }
+  verbose: { required: false, type: boolean, default: false }
+
+outputs:
+  cache-hit:
+    value: ${{ steps.install.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+
+    - id: setup
+      shell: bash
+      run: |
+        : setup use-node-tools
+        node -v
+        npm -v
+        given_key="${{ inputs.key }}"
+        version_key="$( (uname -mrs; node -v) | (md5sum||md5) | awk '{print $1}' )"
+        key="${given_key:+$given_key-}${version_key}"
+        root="$(npm root -g)"
+        bin="$(npm prefix -g)/bin"
+        sed 's/^ *//' << END >> $GITHUB_OUTPUT
+            key=$key
+            path=$root $bin
+        END
+
+    - id: install
+      uses: tecolicom/actions-install-and-cache@v1
+      with:
+        run:     npm install -g ${{ inputs.tools }}
+        path:    ${{ steps.setup.outputs.path }}
+        key:     ${{ steps.setup.outputs.key }}
+        cache:   ${{ inputs.cache }}
+        verbose: ${{ inputs.verbose }}
