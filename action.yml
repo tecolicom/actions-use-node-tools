@@ -26,7 +26,15 @@ runs:
         node -v
         npm -v
         given_key="${{ inputs.key }}"
-        version_key="$( (uname -mrs; node -v) | (md5sum||md5) | awk '{print $1}' )"
+        os_seed() {
+            uname -m
+            if [ -r /etc/os-release ]
+            then (. /etc/os-release; echo $ID $VERSION_ID)
+            else uname -sr
+            fi
+        }
+        uname -mrsv
+        version_key="$( (os_seed; node -v) | (md5sum||md5) | awk '{print $1}' )"
         key="${given_key:+$given_key-}${version_key}"
         root="$(npm root -g)"
         bin="$(npm prefix -g)/bin"
