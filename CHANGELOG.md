@@ -1,3 +1,7 @@
+## v1.2
+
+- use only the major version of node for cache key
+
 ## v1.1
 
 - use OS release (ID, VERSION_ID) and architecture instead of kernel

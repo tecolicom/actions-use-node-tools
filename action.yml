@@ -34,7 +34,7 @@ runs:
             fi
         }
         uname -mrsv
-        version_key="$( (os_seed; node -v) | (md5sum||md5) | awk '{print $1}' )"
+        version_key="$( (os_seed; node -v | sed "s/\..*//") | (md5sum||md5) | awk '{print $1}' )"
         key="${given_key:+$given_key-}${version_key}"
         root="$(npm root -g)"
         bin="$(npm prefix -g)/bin"
